@@ -20,7 +20,7 @@ Bu qədər. Başqa heç nəyə toxunmur.
 
 ## Necə istifadə edim?
 
-1. [Releases](../../releases)-dən `BlokAc.zip`-i yüklə, bir qovluğa çıxar.
+1. [Releases](../../releases)-dən `BlokAc.exe`-ni yüklə. Tək fayldır, başqa heç nə lazım deyil.
 2. Psiphon və ya VPN açıqdırsa, bağla.
 3. `BlokAc.exe`-ni aç. Özü yanır.
 4. Brauzeri və Claude-u bağlayıb yenidən aç.
@@ -29,6 +29,7 @@ Böyük düymə ilə yandırıb söndürürsən.
 
 - Yanılı ikən X bassan, tray-ə düşür və işləməyə davam edir. Tray ikonuna klik etsən, pəncərə yenə açılır.
 - Sönülü ikən X bassan, proqram tam bağlanır.
+- Qısa təlimat proqramın içindədir, "Təlimat"-a bas.
 
 Windows "Windows protected your PC" yazsa, "More info", sonra "Run anyway" bas. Proqram imzalı olmadığı üçün belə deyir. Etibar etmirsənsə, aşağıda yazmışam ki özün necə yığasan.
 
@@ -59,7 +60,7 @@ Psiphon-u da aça bilərsən. BlokAç yanılıdırsa, internet BlokAç-dan gedir
 
 ## İnternet getdisə
 
-Kompüter BlokAç açıq ikən birdən sönübsə, internet işləməyə bilər. BlokAç-ı bir də açıb söndür, ya da `INTERNETI-BERPA-ET.bat`-ı aç.
+Kompüter BlokAç açıq ikən birdən sönübsə, internet işləməyə bilər. BlokAç-ı bir də aç və Söndür bas, hər şey əvvəlki kimi olur.
 
 ## Özün yığmaq
 

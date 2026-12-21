@@ -16,8 +16,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("BlokAc")]
 [assembly: AssemblyDescription("Local DPI bypass proxy")]
 [assembly: AssemblyProduct("BlokAc")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyFileVersion("2.1.0.0")]
 
 namespace BlokAc
 {
@@ -52,7 +52,14 @@ namespace BlokAc
         [STAThread]
         static int Main(string[] args)
         {
-            BackupPath = Path.Combine(BaseDir, "proxy-backup.txt");
+            string dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BlokAc");
+            try { Directory.CreateDirectory(dataDir); } catch { }
+            BackupPath = Path.Combine(dataDir, "proxy-backup.txt");
+            string oldBackup = Path.Combine(BaseDir, "proxy-backup.txt");
+            if (File.Exists(oldBackup) && !File.Exists(BackupPath))
+            {
+                try { File.Move(oldBackup, BackupPath); } catch { }
+            }
 
             bool off = false;
             for (int i = 0; i < args.Length; i++)
@@ -161,11 +168,6 @@ namespace BlokAc
             });
             t.IsBackground = true;
             t.Start();
-        }
-
-        internal static void OpenReadme()
-        {
-            try { Process.Start("notepad.exe", "\"" + Path.Combine(BaseDir, "OXU-MENI.txt") + "\""); } catch { }
         }
 
         internal static void TurnOn()
@@ -1018,7 +1020,10 @@ namespace BlokAc
             lblHint.Bounds = new Rectangle(15, 368, 310, 32);
 
             LinkLabel lnkHelp = MakeLink("Təlimat", new Rectangle(120, 406, 100, 22));
-            lnkHelp.LinkClicked += delegate { Program.OpenReadme(); };
+            lnkHelp.LinkClicked += delegate
+            {
+                using (HelpForm h = new HelpForm()) h.ShowDialog(this);
+            };
 
             Label credit = new Label();
             credit.Text = "by Zeynal";
@@ -1078,11 +1083,8 @@ namespace BlokAc
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            try { int dark = 1; DwmSetWindowAttribute(Handle, 20, ref dark, 4); } catch { }
+            Ui.DarkTitle(this);
         }
-
-        [DllImport("dwmapi.dll")]
-        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
@@ -1100,6 +1102,117 @@ namespace BlokAc
         {
             base.OnFormClosed(e);
             app.ExitApp();
+        }
+    }
+
+    class HelpForm : Form
+    {
+        public HelpForm()
+        {
+            SuspendLayout();
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            Text = "BlokAç - Təlimat";
+            ClientSize = new Size(370, 630);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            BackColor = Ui.Bg;
+            ForeColor = Color.White;
+            Font = new Font("Segoe UI", 9.5F);
+            Icon = App.IconOn;
+
+            FlowLayoutPanel flow = new FlowLayoutPanel();
+            flow.FlowDirection = FlowDirection.TopDown;
+            flow.WrapContents = false;
+            flow.AutoScroll = true;
+            flow.BackColor = Ui.Bg;
+            flow.Padding = new Padding(22, 10, 10, 10);
+            flow.Bounds = new Rectangle(0, 0, 370, 576);
+
+            Section(flow, "Necə işlədim?",
+                "1. Psiphon və ya VPN açıqdırsa, bağla.\n" +
+                "2. BlokAç-ı aç, özü yanır.\n" +
+                "3. Brauzeri və Claude-u bağlayıb yenidən aç.");
+            Section(flow, "Düymələr",
+                "Söndür / Yandır: böyük düymə, ya da yaşıl dairə.\n" +
+                "X: yanılıdırsa tray-ə düşür, sönülüdürsə proqram bağlanır.\n" +
+                "Tray ikonu: klik etsən pəncərə açılır.");
+            Section(flow, "Bu VPN deyil",
+                "İnternet heç yerdən keçmir, elə öz internetindir. Ona görə sürət dəyişmir. " +
+                "Sadəcə saytın adını filtrin oxuya bilmədiyi formada göndərir.");
+            Section(flow, "Diqqət",
+                "IP ilə bloklanan saytları və oyunların özünü aça bilmir. " +
+                "Sayt açılmırsa təkrar-təkrar basma, bəzi şəbəkələr buna görə interneti bir müddət kəsir.");
+            Section(flow, "İnternet getdisə",
+                "Kompüter BlokAç açıq ikən birdən sönübsə, BlokAç-ı bir də aç və Söndür bas.");
+            Section(flow, "Psiphon",
+                "Psiphon da açıqdırsa, BlokAç-ı söndürəndə internet Psiphon-a keçir.");
+
+            Version v = typeof(Program).Assembly.GetName().Version;
+            LinkLabel gh = new LinkLabel();
+            gh.Text = "github.com/zwynll/BlokAc   ·   v" + v.Major + "." + v.Minor;
+            gh.LinkArea = new LinkArea(0, "github.com/zwynll/BlokAc".Length);
+            gh.AutoSize = true;
+            gh.ForeColor = Ui.Credit;
+            gh.LinkColor = Ui.Link;
+            gh.ActiveLinkColor = Color.White;
+            gh.VisitedLinkColor = Ui.Link;
+            gh.LinkBehavior = LinkBehavior.HoverUnderline;
+            gh.Font = new Font("Segoe UI", 8.5F);
+            gh.Margin = new Padding(0, 16, 0, 0);
+            gh.TabStop = false;
+            gh.LinkClicked += delegate
+            {
+                try { Process.Start("https://github.com/zwynll/BlokAc"); } catch { }
+            };
+            flow.Controls.Add(gh);
+
+            Button close = new Button();
+            close.Text = "Bağla";
+            close.Bounds = new Rectangle(125, 582, 120, 36);
+            close.FlatStyle = FlatStyle.Flat;
+            close.FlatAppearance.BorderSize = 0;
+            close.BackColor = Ui.BtnDark;
+            close.FlatAppearance.MouseOverBackColor = Ui.BtnDarkHover;
+            close.ForeColor = Color.White;
+            close.Font = new Font("Segoe UI Semibold", 10F);
+            close.Cursor = Cursors.Hand;
+            close.DialogResult = DialogResult.OK;
+
+            Controls.Add(flow);
+            Controls.Add(close);
+            AcceptButton = close;
+            CancelButton = close;
+            ActiveControl = close;
+            ResumeLayout(false);
+        }
+
+        static void Section(FlowLayoutPanel flow, string title, string body)
+        {
+            Label h = new Label();
+            h.Text = title;
+            h.AutoSize = true;
+            h.ForeColor = Color.White;
+            h.Font = new Font("Segoe UI Semibold", 10.5F);
+            h.Margin = new Padding(0, 10, 0, 2);
+            flow.Controls.Add(h);
+
+            Label t = new Label();
+            t.Text = body;
+            t.AutoSize = true;
+            t.MaximumSize = new Size(320, 0);
+            t.ForeColor = Ui.SubText;
+            t.Margin = new Padding(0, 0, 0, 0);
+            flow.Controls.Add(t);
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Ui.DarkTitle(this);
         }
     }
 
@@ -1140,6 +1253,14 @@ namespace BlokAc
         internal static readonly Color BtnDarkHover = Color.FromArgb(72, 71, 84);
         internal static readonly Color Link = Color.FromArgb(140, 170, 255);
         internal static readonly Color Credit = Color.FromArgb(95, 95, 108);
+
+        [DllImport("dwmapi.dll")]
+        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+        internal static void DarkTitle(Form f)
+        {
+            try { int dark = 1; DwmSetWindowAttribute(f.Handle, 20, ref dark, 4); } catch { }
+        }
 
         internal static void DrawPower(Graphics g, Rectangle area, Color color)
         {
