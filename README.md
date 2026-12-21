@@ -8,7 +8,7 @@ Claude, X, Facebook kimi saytlar bloklanıbsa, onları VPN-siz, Psiphon-suz açm
 
 Yox. VPN trafikini başqa ölkədəki serverə göndərir, ona görə internet yavaşıyır. BlokAç heç yerə heç nə göndərmir, internetin elə öz internetindir. Sadəcə filtri aldadır.
 
-Ona görə sürət dəyişmir. Yoxlamışam: adi internet ~60 Mbit/s, BlokAç ilə də ~60 Mbit/s. Psiphon ilə 0.2 Mbit/s idi 😅
+Ona görə sürət dəyişmir. Yoxlamışam: adi internet ~60 Mbit/s, BlokAç ilə də ~60 Mbit/s. Psiphon ilə 0.2 Mbit/s idi 
 
 ## Necə işləyir?
 
